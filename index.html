@@ -43,10 +43,119 @@
         ::-webkit-scrollbar-thumb { background: #d97706; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: #b45309; }
 
-        .hero-bg {
-            background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.5)), url('https://images.unsplash.com/photo-1587595431973-160d0d94add1?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+        /* Hero Slideshow (Ken Burns + Crossfade + Parallax) */
+        .hero-celebrar {
+            position: relative;
+            overflow: hidden;
+            background: #142018;
+            isolation: isolate;
+        }
+
+        .hero-media {
+            position: absolute;
+            inset: -4%;
+            z-index: 0;
+            transform: translate3d(0, var(--hero-parallax, 0px), 0);
+            will-change: transform;
+        }
+
+        .hero-slide {
+            position: absolute;
+            inset: 0;
             background-size: cover;
             background-position: center;
+            opacity: 0;
+            transform: scale(1.03);
+            transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform, opacity;
+        }
+
+        .hero-slide.is-active {
+            opacity: 1;
+            z-index: 1;
+            animation: heroDrift 6s ease-out forwards;
+        }
+
+        .hero-slide.is-prev {
+            opacity: 0.35;
+            z-index: 0;
+        }
+
+        @keyframes heroDrift {
+            0% {
+                transform: scale(1.03) translate3d(0, 0, 0);
+            }
+            100% {
+                transform: scale(1.13) translate3d(-1.5%, -1%, 0);
+            }
+        }
+
+        .hero-vignette {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at 50% 45%, rgba(16, 28, 20, 0.25) 0%, rgba(12, 20, 15, 0.72) 100%),
+                linear-gradient(180deg, rgba(12, 20, 15, 0.45) 0%, rgba(12, 20, 15, 0.78) 100%);
+        }
+
+        .hero-controls {
+            position: absolute;
+            left: 50%;
+            bottom: 1.5rem;
+            transform: translateX(-50%);
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.4rem 0.75rem;
+            border-radius: 999px;
+            background: rgba(15, 24, 18, 0.48);
+            backdrop-filter: blur(8px);
+        }
+
+        .hero-controls button {
+            background: transparent;
+            border: 0;
+            color: #fff;
+            cursor: pointer;
+            font-size: 1.1rem;
+            line-height: 1;
+            padding: 0.2rem 0.4rem;
+        }
+
+        .hero-dots {
+            display: flex;
+            gap: 0.4rem;
+        }
+
+        .hero-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            border: 0;
+            padding: 0;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.4);
+            transition: width 0.3s ease, background 0.3s ease;
+        }
+
+        .hero-dot[aria-selected="true"] {
+            width: 22px;
+            background: #F4A261;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .hero-slide,
+            .hero-slide.is-active {
+                animation: none;
+                transition: opacity 0.4s ease;
+                transform: none;
+            }
+            .hero-media {
+                transform: none;
+            }
         }
 
         .card-hover:hover { transform: translateY(-5px); box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1); }
@@ -141,8 +250,22 @@
     </nav>
 
     <!-- Hero Section -->
-    <header class="relative h-screen min-h-[600px] flex items-center justify-center hero-bg text-white pt-20">
-        <div class="absolute inset-0 bg-black/30"></div>
+    <header class="relative h-screen min-h-[600px] flex items-center justify-center hero-celebrar text-white pt-20">
+        <div class="hero-media" aria-hidden="true">
+            <div class="hero-slide is-active" data-fallback="img/hero/slide-1.webp"
+                 style="background-image: url('https://scontent-gru1-3.cdninstagram.com/v/t51.82787-15/650446365_18061883033344451_2838381359579598616_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=105&_nc_map=urlgen_bucketless&ig_cache_key=MzEzMTA5NDY0MjE4NjMyOTcyMA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMTQ0MC5zZHIucmVndWxhcl9waG90by5DMy4hQWFDUXQ3a0hWZ0cifQ%3D%3D&_nc_ohc=tjNADbsYO1oQ7kNvwG7Z86p&_nc_oc=AdoK7uLcx4OSKxY6sy-kHd7VPGDzC0TKJosDlx-S-IEbjJjq_3b2g2Dd91LQvoB5LVq_jkGfWFARoYjtn23qYr7u&_nc_zt=23&_nc_ht=scontent-gru1-3.cdninstagram.com&_nc_gid=MYrDwMD9QpqBwiPkSD_IDw&_nc_ss=7b7a8&_nc_ct=FQQlFBUKLDwVCBUCJQQAAAA&oh=00_AQUxHxuhotpPj7RA7EEoub_9D-tQmIxyz-rJnqS3_HFKwA&oe=6B2B5E83');"></div>
+            <div class="hero-slide" data-fallback="img/hero/slide-2.webp"
+                 style="background-image: url('https://scontent-gru2-2.cdninstagram.com/v/t51.82787-15/657412062_18345842329211834_6525000693717262500_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=110&_nc_map=urlgen_bucketless&ig_cache_key=MzEzMTA5NDY0MjE4NjQzOTQxNw%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMTQ0MC5zZHIucmVndWxhcl9waG90by5DMy4hQWFDUXQ3a0hWZ0cifQ%3D%3D&_nc_ohc=LKyuEm8nw48Q7kNvwEmLelM&_nc_oc=Ado_v_Acfcp9kYVwMNJfw8Tm4WVvNuFSHv1We80c2yC0T-DvqW806j9IgafijG6xRlSec-ZnOZ2BDOUH0q0Kp4Cb&_nc_zt=23&_nc_ht=scontent-gru2-2.cdninstagram.com&_nc_gid=MYrDwMD9QpqBwiPkSD_IDw&_nc_ss=7b7a8&_nc_ct=FQQlFBUKLDwVCBUCJQQAAAA&oh=00_AQXnKkXOujwLmoB19xYy7tn-LL5Ft2BWDgFtGqVQvqj3vQ&oe=6B2B61B4');"></div>
+            <div class="hero-slide" data-fallback="img/hero/slide-3.webp"
+                 style="background-image: url('https://scontent-gru2-2.cdninstagram.com/v/t51.82787-15/658929209_18074235032200832_3462199608200260388_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ig_cache_key=MzEzMTA5NDY0MjIwMzI2ODc1Mg%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMTQ0MC5zZHIucmVndWxhcl9waG90by5DMy4hQWFDUXQ3a0hWZ0cifQ%3D%3D&_nc_ohc=mjYuWoeih6sQ7kNvwG5T9s2&_nc_oc=AdrZ5iGSZLiCAoq33Cv1azcR-c5BMNJkk1CCp5V32YYGMn2Y9524k5wtukvokv26x7FNqnvnfk6NkxXIkq9s5cMe&_nc_zt=23&_nc_ht=scontent-gru2-2.cdninstagram.com&_nc_gid=MYrDwMD9QpqBwiPkSD_IDw&_nc_ss=7b7a8&_nc_ct=FQQlFBUKLDwVCBUCJQQAAAA&oh=00_AQWwtm2J3DoFPYVj870rU0YErZopjjVkPzKx3ZBMJLSgjA&oe=6B2B7484');"></div>
+            <div class="hero-slide" data-fallback="img/hero/slide-4.webp"
+                 style="background-image: url('https://scontent-gru2-2.cdninstagram.com/v/t51.82787-15/656490197_18149449948460864_6192406413135507095_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=106&_nc_map=urlgen_bucketless&ig_cache_key=MzEzMTA5NDY0MjE4NjQzNjQyNA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMTQ0MC5zZHIucmVndWxhcl9waG90by5DMy4hQWFDUXQ3a0hWZ0cifQ%3D%3D&_nc_ohc=qveQHnV3sQMQ7kNvwHxRY3d&_nc_oc=AdquZoCqg01FISIKYFexc20DvAfUwIIjWaqj8Lr2AahMVaMRLB4WhhUrzzuj3Goz4C_Kf1Uza4zmyj8mTwPDoxlj&_nc_zt=23&_nc_ht=scontent-gru2-2.cdninstagram.com&_nc_gid=MYrDwMD9QpqBwiPkSD_IDw&_nc_ss=7b7a8&_nc_ct=FQQlFBUKLDwVCBUCJQQAAAA&oh=00_AQWmpbI1rJuS_HKSoqpIWNsMQTZE2tDSMBTw5SMDtM2qgQ&oe=6B2B68CB');"></div>
+            <div class="hero-slide" data-fallback="img/hero/slide-5.webp"
+                 style="background-image: url('https://scontent-gru1-2.cdninstagram.com/v/t51.82787-15/652881790_18081876053593127_6414507742134746230_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=102&_nc_map=urlgen_bucketless&ig_cache_key=MzEzMTA5NDY0MjE3Nzk4NTYxOA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMTQ0MC5zZHIucmVndWxhcl9waG90by5DMy4hQWFDUXQ3a0hWZ0cifQ%3D%3D&_nc_ohc=80rGzkib5wUQ7kNvwFbf9XH&_nc_oc=AdpqCuBO_P4HYLW9__cWaIyPVxNSiuGDmbE_y4HCo_MUwEVeX8NrMa_wBUv_65wPm42kOEAd_rCUgW-VPpuIgsU7&_nc_zt=23&_nc_ht=scontent-gru1-2.cdninstagram.com&_nc_gid=MYrDwMD9QpqBwiPkSD_IDw&_nc_ss=7b7a8&_nc_ct=FQQlFBUKLDwVCBUCJQQAAAA&oh=00_AQXOiHaVFr-_GMK1-boSJ3i2FbOcWBc3ROAQ1S4iZ03W7Q&oe=6B2B7AE9');"></div>
+            <div class="hero-slide" data-fallback="img/hero/slide-6.webp"
+                 style="background-image: url('https://scontent-gru1-2.cdninstagram.com/v/t51.82787-15/649240630_17996337149916528_3043798118405321098_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=105&_nc_map=urlgen_bucketless&ig_cache_key=MzEzMTA5NDY0MjE4NjQwMzc3OQ%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNBUk9VU0VMX0lURU0ueHBpZHIuMTQ0MC5zZHIucmVndWxhcl9waG90by5DMy4hQWFDUXQ3a0hWZ0cifQ%3D%3D&_nc_ohc=QmkhW20vdIUQ7kNvwFBlP02&_nc_oc=AdrLYk3fFNy4plkFJx-wtudZHSDZfK0yrqFJ5ov_7n10-mdfiFxm1Cmc4RqLW3ac__5topz_iBORFApm0ltssdNb&_nc_zt=23&_nc_ht=scontent-gru1-2.cdninstagram.com&_nc_gid=MYrDwMD9QpqBwiPkSD_IDw&_nc_ss=7b7a8&_nc_ct=FQQlFBUKLDwVCBUCJQQAAAA&oh=00_AQWqjSOPt_r8Ody_RaKBWPX20zbCPX_SdUdr57-hUx_8VA&oe=6B2B4C52');"></div>
+        </div>
+        <div class="hero-vignette" aria-hidden="true"></div>
         <div class="relative z-10 max-w-4xl mx-auto px-4 text-center">
             <span class="inline-block py-1 px-3 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-sm font-medium tracking-wider mb-6 animate-fade-in-up">SÃO GONÇALO</span>
             <h1 class="text-5xl md:text-7xl font-bold mb-6 leading-tight drop-shadow-lg">
@@ -160,7 +283,7 @@
                 </button>
             </div>
             
-            <!-- Stats Strip -->
+            <!-- Stats Strip
             <div class="mt-16 grid grid-cols-3 gap-4 md:gap-12 border-t border-white/20 pt-8 max-w-3xl mx-auto">
                 <div class="text-center">
                     <p class="text-3xl font-bold text-brand-gold">120</p>
@@ -174,7 +297,12 @@
                     <p class="text-3xl font-bold text-brand-gold">AVCB</p>
                     <p class="text-xs uppercase tracking-widest opacity-80">Ativo</p>
                 </div>
-            </div>
+            </div> -->
+        </div>
+        <div class="hero-controls" aria-label="Galeria do hero">
+            <button type="button" class="hero-prev" aria-label="Foto anterior">‹</button>
+            <div class="hero-dots" role="tablist"></div>
+            <button type="button" class="hero-next" aria-label="Próxima foto">›</button>
         </div>
     </header>
 
@@ -776,6 +904,96 @@
     </div>
 
     <script>
+        // Hero Slideshow (Ken Burns + Crossfade + Parallax)
+        (() => {
+            const hero = document.querySelector('.hero-celebrar');
+            if (!hero) return;
+
+            const media = hero.querySelector('.hero-media');
+            const slides = Array.from(hero.querySelectorAll('.hero-slide'));
+            const dotsWrap = hero.querySelector('.hero-dots');
+            const prevBtn = hero.querySelector('.hero-prev');
+            const nextBtn = hero.querySelector('.hero-next');
+            if (slides.length === 0) return;
+
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            let index = 0;
+            let timer = null;
+
+            slides.forEach((slide) => {
+                const bg = slide.style.backgroundImage;
+                const match = bg.match(/url\(["']?([^"')]+)["']?\)/);
+                const fallback = slide.dataset.fallback;
+                if (!match || !fallback) return;
+
+                const probe = new Image();
+                probe.onerror = () => {
+                    slide.style.backgroundImage = `url('${fallback}')`;
+                };
+                probe.src = match[1];
+            });
+
+            const dots = slides.map((_, i) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'hero-dot';
+                btn.setAttribute('role', 'tab');
+                btn.setAttribute('aria-label', `Foto ${i + 1}`);
+                btn.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+                btn.addEventListener('click', () => {
+                    goTo(i);
+                    restart();
+                });
+                dotsWrap.appendChild(btn);
+                return btn;
+            });
+
+            function goTo(nextIndex) {
+                const prevIndex = index;
+                index = (nextIndex + slides.length) % slides.length;
+
+                slides.forEach((s, i) => {
+                    s.classList.remove('is-active', 'is-prev');
+                    if (i === prevIndex && prevIndex !== index) s.classList.add('is-prev');
+                });
+
+                const current = slides[index];
+                current.classList.remove('is-active');
+                void current.offsetWidth;
+                current.classList.add('is-active');
+
+                dots.forEach((d, i) => d.setAttribute('aria-selected', i === index ? 'true' : 'false'));
+            }
+
+            function restart() {
+                clearInterval(timer);
+                if (slides.length > 1) {
+                    timer = setInterval(() => goTo(index + 1), 3500);
+                }
+            }
+
+            prevBtn?.addEventListener('click', () => { goTo(index - 1); restart(); });
+            nextBtn?.addEventListener('click', () => { goTo(index + 1); restart(); });
+
+            hero.addEventListener('focusin', () => clearInterval(timer));
+            hero.addEventListener('focusout', restart);
+
+            if (!reducedMotion && media) {
+                let ticking = false;
+                window.addEventListener('scroll', () => {
+                    if (ticking) return;
+                    ticking = true;
+                    requestAnimationFrame(() => {
+                        const y = Math.min(window.scrollY, hero.offsetHeight);
+                        media.style.setProperty('--hero-parallax', `${(y * 0.22).toFixed(1)}px`);
+                        ticking = false;
+                    });
+                }, { passive: true });
+            }
+
+            restart();
+        })();
+
         // Mobile Menu Toggle
         const btn = document.getElementById('mobile-menu-btn');
         const menu = document.getElementById('mobile-menu');
