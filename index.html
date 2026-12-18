@@ -155,9 +155,9 @@
                 <a href="#reservar" class="bg-brand-gold text-brand-green px-8 py-4 rounded-full font-bold text-lg hover:bg-white hover:text-brand-green transition-all shadow-lg hover:shadow-brand-gold/50 transform hover:-translate-y-1">
                     Reservar minha data
                 </a>
-                <a href="#servicos" class="bg-transparent border-2 border-white text-white px-8 py-4 rounded-full font-bold text-lg hover:bg-white hover:text-brand-green transition-all">
+                <button type="button" onclick="openTourModal()" class="bg-transparent border-2 border-white text-white px-8 py-4 rounded-full font-bold text-lg hover:bg-white hover:text-brand-green transition-all">
                     Conhecer o espaço
-                </a>
+                </button>
             </div>
             
             <!-- Stats Strip -->
@@ -719,6 +719,62 @@
         </div>
     </div>
 
+    <!-- Modal for Space Tour (Satellite & Street View) -->
+    <div id="tour-modal" class="fixed inset-0 z-[60] hidden overflow-y-auto" aria-labelledby="tour-modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 bg-gray-900 bg-opacity-75 transition-opacity" aria-hidden="true" onclick="closeTourModal()"></div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+            <div class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl w-full">
+                <div class="bg-white px-4 pt-5 pb-4 sm:p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+                        <div>
+                            <h3 class="text-2xl leading-6 font-bold text-brand-green serif" id="tour-modal-title">Tour pelo espaço</h3>
+                            <p class="text-sm text-gray-500 mt-1">São Gonçalo/RJ — Satélite e Street View</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button type="button" id="tour-tab-sat" onclick="switchTourTab('sat')" class="px-4 py-2 rounded-full text-sm font-medium bg-brand-green text-white transition-all">Satélite</button>
+                            <button type="button" id="tour-tab-sv" onclick="switchTourTab('sv')" class="px-4 py-2 rounded-full text-sm font-medium border border-brand-green text-brand-green hover:bg-brand-green hover:text-white transition-all">Street View</button>
+                        </div>
+                    </div>
+
+                    <div class="relative w-full h-96 rounded-xl overflow-hidden border border-gray-200 bg-gray-100">
+                        <div id="tour-loading" class="absolute inset-0 z-10 flex flex-col items-center justify-center bg-gray-100 text-gray-600 gap-2">
+                            <div class="w-8 h-8 border-4 border-brand-green/25 border-t-brand-green rounded-full animate-spin"></div>
+                            <span class="text-sm font-medium">Carregando visualização...</span>
+                        </div>
+                        <div id="tour-fallback" class="hidden absolute inset-0 z-20 flex flex-col items-center justify-center bg-brand-cream px-6 text-center">
+                            <p class="text-base font-bold text-brand-green mb-1">Visualização bloqueada ou instável neste navegador</p>
+                            <p class="text-sm text-gray-600 max-w-md mb-4">Extensões de privacidade/Shields, rede QUIC ou políticas do Google Maps podem impedir o quadro embutido em localhost ou GitHub Pages.</p>
+                            <div class="flex flex-wrap justify-center gap-3">
+                                <button type="button" onclick="retryTourTab()" class="px-4 py-2 rounded-md border border-brand-green text-brand-green text-sm font-medium hover:bg-brand-green hover:text-white transition-all">
+                                    Tentar novamente
+                                </button>
+                                <a href="https://www.google.com/maps/place/Espa%C3%A7o+Org%C3%A2nico+Synthesis/@-22.8700725,-42.9958115,45a,75y,159.8h,90t/data=!3m7!1e1!3m5!1sX4PRCLKZCrCjSvaOwppoEg!2e0!6shttps:%2F%2Fstreetviewpixels-pa.clients6.google.com%2Fv1%2Fthumbnail%3Fcb_client%3Dmaps_sv.tactile%26w%3D900%26h%3D600%26pitch%3D0%26panoid%3DX4PRCLKZCrCjSvaOwppoEg%26yaw%3D159.80212!7i13312!8i6656!4m19!1m9!3m8!1s0x9991b961850449:0xf62413532a7c430!2sEspa%C3%A7o+Org%C3%A2nico+Synthesis!8m2!3d-22.8704334!4d-42.9956617!9m1!1b1!16s%2Fg%2F11mhy8pqqg!3m8!1s0x9991b961850449:0xf62413532a7c430!8m2!3d-22.8704334!4d-42.9956617!10e5!14m1!1BCgIgARICCAI!16s%2Fg%2F11mhy8pqqg?entry=ttu&g_ep=EgoyMDI2MTIxNS4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-md bg-brand-green text-white text-sm font-medium hover:bg-opacity-90 transition-all">
+                                    Abrir no Google Maps
+                                </a>
+                            </div>
+                        </div>
+                        <iframe id="tour-sat" data-src="https://www.google.com/maps?q=-22.8700725,-42.9958115&t=k&z=18&output=embed" class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Vista de satélite do espaço"></iframe>
+                        <iframe id="tour-sv" data-src="https://www.google.com/maps?q=&layer=c&cbll=-22.8700725,-42.9958115&cbp=11,159.8,0,0,0&output=svembed" class="w-full h-full border-0 hidden" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Vista Street View do espaço"></iframe>
+                    </div>
+                </div>
+                <div class="bg-gray-50 px-4 py-3 sm:px-6 flex flex-col sm:flex-row sm:justify-between gap-3">
+                    <a href="https://www.google.com/maps/place/Espa%C3%A7o+Org%C3%A2nico+Synthesis/@-22.8700725,-42.9958115,45a,75y,159.8h,90t/data=!3m7!1e1!3m5!1sX4PRCLKZCrCjSvaOwppoEg!2e0!6shttps:%2F%2Fstreetviewpixels-pa.clients6.google.com%2Fv1%2Fthumbnail%3Fcb_client%3Dmaps_sv.tactile%26w%3D900%26h%3D600%26pitch%3D0%26panoid%3DX4PRCLKZCrCjSvaOwppoEg%26yaw%3D159.80212!7i13312!8i6656!4m19!1m9!3m8!1s0x9991b961850449:0xf62413532a7c430!2sEspa%C3%A7o+Org%C3%A2nico+Synthesis!8m2!3d-22.8704334!4d-42.9956617!9m1!1b1!16s%2Fg%2F11mhy8pqqg!3m8!1s0x9991b961850449:0xf62413532a7c430!8m2!3d-22.8704334!4d-42.9956617!10e5!14m1!1BCgIgARICCAI!16s%2Fg%2F11mhy8pqqg?entry=ttu&g_ep=EgoyMDI2MTIxNS4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener noreferrer" class="inline-flex justify-center items-center rounded-md border border-brand-green px-4 py-2 text-sm font-medium text-brand-green hover:bg-brand-green hover:text-white transition-all">
+                        Abrir no Google Maps
+                    </a>
+                    <div class="flex flex-col sm:flex-row gap-2 sm:flex-row-reverse">
+                        <a href="#servicos" onclick="closeTourModal()" class="inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-brand-green text-sm font-medium text-white hover:bg-opacity-90">
+                            Ver serviços
+                        </a>
+                        <button type="button" class="inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50" onclick="closeTourModal()">
+                            Fechar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
         // Mobile Menu Toggle
         const btn = document.getElementById('mobile-menu-btn');
@@ -768,6 +824,82 @@
 
         function closeModal() {
             modal.classList.add('hidden');
+        }
+
+        // Tour Modal Logic
+        const tourModal = document.getElementById('tour-modal');
+        const tourSat = document.getElementById('tour-sat');
+        const tourSv = document.getElementById('tour-sv');
+        const tourTabSat = document.getElementById('tour-tab-sat');
+        const tourTabSv = document.getElementById('tour-tab-sv');
+        const tourLoading = document.getElementById('tour-loading');
+        const tourFallback = document.getElementById('tour-fallback');
+        let activeTourTab = 'sat';
+        let tourTimeoutId = null;
+
+        function armTourFrame(frame) {
+            if (frame.dataset.armed) return;
+            frame.dataset.armed = '1';
+            frame.addEventListener('load', () => {
+                if (tourTimeoutId) clearTimeout(tourTimeoutId);
+                tourLoading.classList.add('hidden');
+                tourFallback.classList.add('hidden');
+            });
+            frame.addEventListener('error', () => {
+                if (tourTimeoutId) clearTimeout(tourTimeoutId);
+                tourLoading.classList.add('hidden');
+                tourFallback.classList.remove('hidden');
+            });
+        }
+
+        function loadTourFrame(frame, forceReload) {
+            armTourFrame(frame);
+            tourFallback.classList.add('hidden');
+            tourLoading.classList.remove('hidden');
+            if (tourTimeoutId) clearTimeout(tourTimeoutId);
+
+            if (forceReload || !frame.getAttribute('src')) {
+                frame.setAttribute('src', frame.dataset.src);
+            }
+
+            tourTimeoutId = setTimeout(() => {
+                tourLoading.classList.add('hidden');
+                tourFallback.classList.remove('hidden');
+            }, 9000);
+        }
+
+        function switchTourTab(tab, forceReload = false) {
+            activeTourTab = tab;
+            const isSat = tab === 'sat';
+            if (isSat) {
+                tourSat.classList.remove('hidden');
+                tourSv.classList.add('hidden');
+                tourTabSat.className = 'px-4 py-2 rounded-full text-sm font-medium bg-brand-green text-white transition-all';
+                tourTabSv.className = 'px-4 py-2 rounded-full text-sm font-medium border border-brand-green text-brand-green hover:bg-brand-green hover:text-white transition-all';
+                loadTourFrame(tourSat, forceReload);
+            } else {
+                tourSv.classList.remove('hidden');
+                tourSat.classList.add('hidden');
+                tourTabSv.className = 'px-4 py-2 rounded-full text-sm font-medium bg-brand-green text-white transition-all';
+                tourTabSat.className = 'px-4 py-2 rounded-full text-sm font-medium border border-brand-green text-brand-green hover:bg-brand-green hover:text-white transition-all';
+                loadTourFrame(tourSv, forceReload);
+            }
+        }
+
+        function retryTourTab() {
+            const frame = activeTourTab === 'sat' ? tourSat : tourSv;
+            frame.removeAttribute('src');
+            switchTourTab(activeTourTab, true);
+        }
+
+        function openTourModal() {
+            tourModal.classList.remove('hidden');
+            switchTourTab('sat');
+        }
+
+        function closeTourModal() {
+            if (tourTimeoutId) clearTimeout(tourTimeoutId);
+            tourModal.classList.add('hidden');
         }
 
         // Copy to Clipboard
